@@ -1,3 +1,70 @@
+# MyMovieLog Project Structure & Workflow
+
+This is a React movie application that allows users to search for movies, view details, and keep track of watched movies with ratings.
+
+## Project Structure
+
+### Main Components
+
+- **App.js**: Main container component
+- **Custom Hooks**:
+  - useMovies.js: Handles fetching movie data from API
+  - useLocalStorageState.js: Persists state in localStorage
+  - useKey.js: Manages keyboard event listeners
+
+### Component Hierarchy
+
+```
+App
+├── NavBar
+│   ├── Logo
+│   ├── Search (stateful)
+│   └── NumResults
+└── Main
+    ├── Box (left - search results)
+    │   └── MovieList or Loader or ErrorMessage
+    └── Box (right - watched movies or details)
+        ├── MovieDetails (when movie selected)
+        │   └── StarRating
+        └── OR
+            ├── WatchedSummary
+            └── WatchedMoviesList
+
+```
+
+## Application Workflow
+
+1. **Search Movies**:
+
+   - User enters movie title in search box
+   - Added search debouncing with setTimeout to reduce API calls
+   - Results display in left box
+
+2. **View Movie Details**:
+
+   - User clicks a movie from search results
+   - Details fetched from API and displayed in right box
+   - User can rate the movie (using StarRating component)
+
+3. **Add to Watched List**:
+
+   - After rating, user can add movie to watched list
+   - Added movies persist in localStorage
+   - User returns to watched list view
+
+4. **Manage Watched Movies**:
+
+   - Right box displays watched movies list and statistics
+   - User can delete movies from watched list
+   - Summary shows average ratings and runtime
+
+5. **Navigation Features**:
+   - Press ESC to close movie details
+   - Press Enter to focus search field
+   - Toggle boxes open/closed with +/- buttons
+
+The project uses React patterns like component composition, custom hooks for reusable logic, and separates components by responsibility (presentational vs. stateful components).
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
