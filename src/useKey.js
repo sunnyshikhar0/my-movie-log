@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 
 export function useKey(key, actions) {
+
+  // Effect to handle keydown events
   useEffect(
     function () {
       function callback(e) {

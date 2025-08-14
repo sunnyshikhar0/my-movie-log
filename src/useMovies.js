@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
-const KEY = "9c776d7b";
+
+const API_KEY = process.env.REACT_APP_OMDB_API_KEY;
 
 export function useMovies(query, callback) {
   const [movies, setMovies] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Effect to fetch movies based on the query
   useEffect(
     function () {
       callback?.();
@@ -16,11 +18,12 @@ export function useMovies(query, callback) {
           setIsLoading(true);
           setError("");
 
+          // Fetch movies from the OMDB API
           const res = await fetch(
-            `https://www.omdbapi.com/?apikey=${KEY}&s=${encodeURIComponent(
+            `https://www.omdbapi.com/?apikey=${API_KEY}&s=${encodeURIComponent(
               query,
             )}`,
-            { signal: controller.signal },
+            { signal: controller.signal }, // pass the signal to abort the request
           );
 
           if (!res.ok)
@@ -39,16 +42,19 @@ export function useMovies(query, callback) {
         }
       }
 
+      // If the query is less than 3 characters, reset movies and error
       if (query.length < 3) {
         setMovies([]);
         setError("");
         return;
       }
 
+      // Set a timeout to fetch movies after 300ms
       const timeoutId = setTimeout(() => {
         fetchMovies();
       }, 300);
 
+      // Cleanup function to clear the timeout and abort the fetch request
       return function () {
         clearTimeout(timeoutId);
         controller.abort();

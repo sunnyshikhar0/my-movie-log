@@ -33,11 +33,13 @@ export default function StarRating({
   const [rating, setRating] = useState(defaultRating);
   const [tempRating, setTempRating] = useState(0);
 
+  // Handle rating change
   function handleRating(rating) {
     setRating(rating);
     onSetRating(rating);
   }
 
+  // Text style for the rating display
   const textStyle = {
     lineHeight: "1",
     margin: "0",
@@ -69,6 +71,7 @@ export default function StarRating({
   );
 }
 
+// Star: individual star component  
 function Star({ onRate, full, onHoverIn, onHoverOut, color, size }) {
   const starStyle = {
     width: `${size}px`,

@@ -4,33 +4,41 @@ import { useMovies } from "./useMovies";
 import { useLocalStorageState } from "./useLocalStorageState";
 import { useKey } from "./useKey";
 
+// Utility function to calculate average of an array
 const average = (arr) =>
   arr.reduce((acc, cur, i, arr) => acc + cur / arr.length, 0);
 
-const KEY = "9c776d7b";
+const API_KEY = process.env.REACT_APP_OMDB_API_KEY;
 
+// Main App component: handles global state and layout
 export default function App() {
   const [query, setQuery] = useState("");
   const [selectedMovieId, setSelectedMovieId] = useState(null);
 
+  // Close the movie details view
   const handleCloseMovie = useCallback(function () {
     setSelectedMovieId(null);
   }, []);
 
+  // Fetch movie data
   const { movies, isLoading, error } = useMovies(query, handleCloseMovie);
 
+  // Watched movies state
   const [watched, setWatched] = useLocalStorageState([], "watched");
 
+  // Handle selecting a movie
   function handleSelectedMovie(id) {
     setSelectedMovieId((selectedMovieId) =>
       id === selectedMovieId ? null : id,
     );
   }
 
+  // Handle adding a movie to watched list
   function handleAddWatched(movie) {
     setWatched((watched) => [...watched, movie]);
   }
 
+  // Handle removing a movie from watched list
   function handleDeleteWatched(id) {
     setWatched((watched) => watched.filter((movie) => movie.imdbID !== id));
   }
@@ -74,19 +82,24 @@ export default function App() {
   );
 }
 
+// Loader: shows loading message
 function Loader() {
   return <p className="loader">Loading...</p>;
 }
 
+// // ErrorMessage: displays errors and friendly messages
 function ErrorMessage({ message }) {
   return (
     <p className="error">
-      <span>🤥 </span>
-      {message}
+      <span>😕</span>
+      {message === "Movie not found"
+        ? "No movies matched your search. Please try a different title."
+        : message}
     </p>
   );
 }
 
+// // NavBar: top navigation bar with logo, search, and results count
 function NavBar({ children }) {
   return (
     <nav className="nav-bar">
@@ -96,6 +109,7 @@ function NavBar({ children }) {
   );
 }
 
+// Logo: app logo and title
 function Logo() {
   return (
     <div className="logo">
@@ -105,6 +119,7 @@ function Logo() {
   );
 }
 
+// NumResults: shows number of movies found
 function NumResults({ movies }) {
   return (
     <p className="num-results">
@@ -113,6 +128,7 @@ function NumResults({ movies }) {
   );
 }
 
+// Search: search input with keyboard shortcut
 function Search({ query, setQuery }) {
   const inputEl = useRef(null);
 
@@ -134,10 +150,12 @@ function Search({ query, setQuery }) {
   );
 }
 
+// Main: main layout container
 function Main({ children }) {
   return <main className="main">{children}</main>;
 }
 
+// Box: collapsible container for sections
 function Box({ children }) {
   const [isOpen, setIsOpen] = useState(true);
   return (
@@ -149,6 +167,8 @@ function Box({ children }) {
     </div>
   );
 }
+
+// MovieList: renders list of movie search results
 function MovieList({ movies, onSelectMovie }) {
   return (
     <ul className="list list-movies">
@@ -158,6 +178,8 @@ function MovieList({ movies, onSelectMovie }) {
     </ul>
   );
 }
+
+// Movie: single movie item in search results
 function Movie({ movie, onSelectMovie }) {
   return (
     <li onClick={() => onSelectMovie(movie.imdbID)}>
@@ -173,6 +195,7 @@ function Movie({ movie, onSelectMovie }) {
   );
 }
 
+// MovieDetails: shows details and rating for selected movie
 function MovieDetails({
   selectedMovieId,
   onCloseMovie,
@@ -236,7 +259,7 @@ function MovieDetails({
       async function getMovieDetails() {
         setIsLoading(true);
         const res = await fetch(
-          `https://www.omdbapi.com/?apikey=${KEY}&i=${selectedMovieId}`,
+          `https://www.omdbapi.com/?apikey=${API_KEY}&i=${selectedMovieId}`,
         );
 
         const data = await res.json();
@@ -318,6 +341,7 @@ function MovieDetails({
   );
 }
 
+// WatchedSummary: summary stats for watched movies
 function WatchedSummary({ watched }) {
   const avgImdbRating = average(watched.map((movie) => movie.imdbRating));
   const avgUserRating = average(watched.map((movie) => movie.userRating));
@@ -348,6 +372,7 @@ function WatchedSummary({ watched }) {
   );
 }
 
+// WatchedMoviesList: renders list of watched movies
 function WatchedMoviesList({ watched, onDeleteWatched }) {
   return (
     <ul className="list">
@@ -361,6 +386,8 @@ function WatchedMoviesList({ watched, onDeleteWatched }) {
     </ul>
   );
 }
+
+// WatchedMovie: single watched movie item
 function WatchedMovie({ movie, onDeleteWatched }) {
   return (
     <li>
